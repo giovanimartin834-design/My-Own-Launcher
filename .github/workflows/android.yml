@@ -28,6 +28,10 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Get LTW
+        run: |
+          wget -q https://github.com/PojavLauncherTeam/LTW/releases/latest/download/ltw-release.aar -O app_pojavlauncher/libs/ltw-release.aar
+
       - name: Get JRE 8
         uses: dawidd6/action-download-artifact@v9
         with:
