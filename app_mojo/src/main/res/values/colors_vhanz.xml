@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="vhanz_background">#080D18</color>
-    <color name="vhanz_panel">#111C30</color>
+    <color name="vhanz_panel">#A6111C30</color>
     <color name="vhanz_panel_light">#192A43</color>
     <color name="vhanz_blue">#168BFF</color>
     <color name="vhanz_cyan">#36D9FF</color>
