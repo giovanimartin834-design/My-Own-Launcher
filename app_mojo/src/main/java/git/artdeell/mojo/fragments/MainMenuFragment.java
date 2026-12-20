@@ -43,7 +43,7 @@ public class MainMenuFragment extends Fragment {
             });
 
     public MainMenuFragment(){
-        super(R.layout.fragment_launcher);
+        super(R.layout.fragment_launcher_vhanz);
     }
 
     @Override
