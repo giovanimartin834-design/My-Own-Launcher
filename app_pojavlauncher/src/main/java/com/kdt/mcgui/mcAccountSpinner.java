@@ -38,6 +38,7 @@ import net.kdt.pojavlaunch.authenticator.listener.ErrorListener;
 import net.kdt.pojavlaunch.authenticator.listener.ProgressListener;
 import net.kdt.pojavlaunch.authenticator.microsoft.PresentedException;
 import net.kdt.pojavlaunch.authenticator.microsoft.MicrosoftBackgroundLogin;
+import net.kdt.pojavlaunch.authenticator.elyby.ElyByBackgroundLogin;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.extra.ExtraListener;
@@ -148,6 +149,12 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
     };
 
 
+    private final ExtraListener<String[]> mElyByLoginListener = (key, value) -> {
+        mLoginBarPaint.setColor(getResources().getColor(R.color.minebutton_color));
+        new ElyByBackgroundLogin(value[0], value[1]).performLogin(mProgressListener, mDoneListener, mErrorListener);
+        return false;
+    };
+
     @SuppressLint("ClickableViewAccessibility")
     private void init(){
         // Set visual properties
@@ -161,6 +168,7 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
 
         ExtraCore.addExtraListener(ExtraConstants.MOJANG_LOGIN_TODO, mMojangLoginListener);
         ExtraCore.addExtraListener(ExtraConstants.MICROSOFT_LOGIN_TODO, mMicrosoftLoginListener);
+        ExtraCore.addExtraListener(ExtraConstants.ELYBY_LOGIN_TODO, mElyByLoginListener);
     }
 
 
@@ -292,6 +300,10 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
                         .performLogin(mProgressListener, mDoneListener, mErrorListener);
             }
             return;
+        }
+        if(minecraftAccount.isElyBy){
+            new ElyByBackgroundLogin(minecraftAccount)
+                    .performLogin(mProgressListener, mDoneListener, mErrorListener);
         }
     }
 

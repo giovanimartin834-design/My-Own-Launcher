@@ -85,6 +85,7 @@ import org.apache.commons.io.IOUtils;
 import org.libsdl.app.SDLControllerManager;
 import org.lwjgl.glfw.CallbackBridge;
 
+import java.security.MessageDigest;
 import java.io.BufferedInputStream;
 import java.io.BufferedReader;
 import java.io.File;
@@ -491,7 +492,7 @@ public final class Tools {
         javaArgList.add("-Djava.library.path="+javaLibraryPath);
 
         javaArgList.addAll(Arrays.asList(getMinecraftJVMArgs(versionId, gamedir)));
-        javaArgList.add("-cp"); javaArgList.add(launchClasspath);
+        if (minecraftAccount.isElyBy) { File authlibInjector = new File(Tools.DIR_HOME_LIBRARY, "authlib-injector/authlib-injector-1.2.8.jar"); String hash = "9c7f4343e6c82034958ffb48c14a2cb0c85928be7283103ce17da00c6d5a7b10"; if (!Tools.compareSHA256(authlibInjector, hash)) throw new IOException("Authlib Injector is missing or failed SHA-256 verification. Please sign in to Ely.by again."); javaArgList.add("-javaagent:" + authlibInjector.getAbsolutePath() + "=ely.by"); } javaArgList.add("-cp"); javaArgList.add(launchClasspath);
 
         // Some modloaders (babric) don't fully respect java.libary.path and only use the native lib dir
         // This arg makes them use it. LWJGL prioritizes this path during native loading as well.
@@ -820,6 +821,7 @@ public final class Tools {
 
 
         Map<String, String> varArgMap = new ArrayMap<>();
+        if (profile.isElyBy) userType = "mojang";
         varArgMap.put("auth_session", profile.accessToken); // For legacy versions of MC
         varArgMap.put("auth_access_token", profile.accessToken);
         varArgMap.put("auth_player_name", username);
@@ -1434,6 +1436,21 @@ public final class Tools {
         void updateProgress(int curr, int max);
     }
 
+
+    public static boolean compareSHA256(File f, String expectedSHA) {
+        if (expectedSHA == null) return false;
+        try (InputStream is = new FileInputStream(f)) {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] buffer = new byte[8192];
+            int count;
+            while ((count = is.read(buffer)) != -1) digest.update(buffer, 0, count);
+            String actual = new String(Hex.encodeHex(digest.digest()));
+            return actual.equalsIgnoreCase(expectedSHA);
+        } catch (Exception e) {
+            Log.e("SHA256", "Unable to verify file hash", e);
+            return false;
+        }
+    }
 
     public static boolean compareSHA1(File f, String sourceSHA) {
         try {
